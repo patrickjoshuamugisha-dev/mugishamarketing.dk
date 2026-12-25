@@ -61,8 +61,6 @@ h2{font-size:clamp(30px,3.3vw,44px);line-height:1.18;font-weight:650;letter-spac
 .mark i{font-style:normal;color:var(--sky)}
 .mark svg{width:104px;height:31px;fill:currentColor;--dot:var(--sky)}
 .dot{fill:var(--dot,currentColor)}
-.logo{position:absolute;left:max(var(--gut),env(safe-area-inset-left));top:clamp(16px,2.4vw,30px);padding:10px 0;color:#fff}
-.logo svg{width:116px;height:34px;fill:currentColor;--dot:var(--light)}
 
 /* The sky, used by the hero and the closing: deep blue overhead, brand blue in the middle, light at the horizon */
 .hero,.close-sky{background:linear-gradient(180deg,var(--deep) 0%,var(--sky) 46%,#3F86DE 76%,var(--light) 100%)}
@@ -365,8 +363,6 @@ h1{font-size:clamp(38px,3.9vw,60px);line-height:1.15;font-weight:600;letter-spac
   .lead{font-size:18px}
   .hero{min-height:max(100svh,640px)}
   .open.live{--lift:110px}
-  .logo{top:calc(8px + env(safe-area-inset-top))}
-  .logo svg{width:100px;height:30px}
   .hero{--tw:min(270vw,calc((var(--air) - 16px)*4.8));--top-pad:calc(84px + env(safe-area-inset-top));--words:430px;--air:max(clamp(196px,33svh,300px),100svh - var(--top-pad) - var(--words))}
   .pre{margin-bottom:12px}
   h1{font-size:clamp(31px,9vw,44px);margin-bottom:28px}
