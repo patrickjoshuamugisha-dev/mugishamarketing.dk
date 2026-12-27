@@ -192,22 +192,34 @@
   button.addEventListener('mousedown', (event) => event.preventDefault());
 
   // Only the canonical site sends. Local previews show the confirmation without sending
-  async function send() {
-    if (location.origin !== 'https://mugishamarketing.dk') return true;
-    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
-    try {
-      const reply = await fetch('https://formsubmit.co/ajax/patrick@mugishamarketing.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(offerForm))),
-        signal: stop.signal
-      });
-      return reply.ok && String((await reply.json()).success) === 'true';
-    } catch {
-      return false;
-    } finally {
-      clearTimeout(timer);
-    }
+  function send() {
+    if (location.origin !== 'https://mugishamarketing.dk') return Promise.resolve(true);
+    return fetch('https://formsubmit.co/ajax/patrick@mugishamarketing.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(offerForm))),
+      keepalive: true // still goes through if they leave the page
+    }).then(async (reply) => reply.ok && String((await reply.json()).success) === 'true').catch(() => false);
+  }
+
+  const done = offerForm.querySelector('.offer-done');
+  const entry = document.getElementById('offer-entry');
+  function thank() {
+    done.querySelector('strong').textContent = offerForm.elements.email.value;
+    // Side by side, the card keeps its size. Stacked, it closes up around the thank-you
+    if (matchMedia('(min-width: 1000px)').matches) offerForm.style.minHeight = offerForm.offsetHeight + 'px';
+    offerForm.classList.add('sent');
+    entry.hidden = true;
+    done.hidden = false;
+    done.querySelector('h2').focus({ preventScroll: true });
+    offerForm.scrollIntoView({ block: 'nearest' });
+  }
+  function fail() {
+    offerForm.classList.remove('sent');
+    offerForm.style.minHeight = '';
+    done.hidden = true;
+    entry.hidden = false;
+    failed.hidden = false;
   }
 
   let sending = false;
@@ -222,21 +234,16 @@
     failed.hidden = true;
     button.disabled = true;
     button.textContent = 'Sending…';
-    const sent = await send();
+    // The form service can take most of a minute to answer, though it has the sign-up straight away.
+    // Quick failures show at once. After 5 seconds say thanks, and take it back if a failure arrives later
+    const reply = send();
+    const early = await Promise.race([reply, new Promise((go) => setTimeout(go, 5000, 'waiting'))]);
     sending = false;
     button.disabled = false;
     button.textContent = 'Send me 3 companies';
-    if (!sent) { failed.hidden = false; return; }
-
-    const done = offerForm.querySelector('.offer-done');
-    done.querySelector('strong').textContent = offerForm.elements.email.value;
-    // Side by side, the card keeps its size. Stacked, it closes up around the thank-you
-    if (matchMedia('(min-width: 1000px)').matches) offerForm.style.minHeight = offerForm.offsetHeight + 'px';
-    offerForm.classList.add('sent');
-    document.getElementById('offer-entry').hidden = true;
-    done.hidden = false;
-    done.querySelector('h2').focus({ preventScroll: true });
-    offerForm.scrollIntoView({ block: 'nearest' });
+    if (!early) { fail(); return; }
+    thank();
+    if (early === 'waiting') reply.then((ok) => { if (!ok) fail(); });
   });
 
   offerForm.noValidate = true;
