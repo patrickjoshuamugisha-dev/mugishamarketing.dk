@@ -236,7 +236,6 @@ h1{font-size:clamp(38px,3.9vw,60px);line-height:1.15;font-weight:600;letter-spac
 .seat-me{position:absolute;left:17.98%;top:0;width:62.97%;height:auto}
 .founder h2{margin-bottom:20px}
 .trust{display:flex;align-items:center;gap:26px;margin-top:30px}
-.trust img{width:112px;height:auto}
 
 /* FAQ: cards on a light tint */
 .sec-faq{background:linear-gradient(180deg,#fff 0,#EAF2FC 140px,#EAF2FC 55%,#fff 100%);padding-bottom:clamp(64px,6vw,90px)}
@@ -329,7 +328,9 @@ h1{font-size:clamp(38px,3.9vw,60px);line-height:1.15;font-weight:600;letter-spac
 /* Footer */
 .foot{position:relative;color:var(--muted);font-size:16px;padding:48px 0 max(32px,env(safe-area-inset-bottom))}
 .foot-top{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
-.foot p{margin-top:12px}
+.foot p{margin-top:6px}
+.foot-end{display:flex;align-items:center;gap:28px}
+.foot .badge{width:64px;height:auto}
 .foot a{text-decoration:none}
 .foot .mark{display:inline-block;padding:8px 0;margin:-8px 0}
 .social{list-style:none;margin:0;padding:0;display:flex;gap:28px;flex-wrap:wrap}
@@ -441,7 +442,6 @@ h1{font-size:clamp(38px,3.9vw,60px);line-height:1.15;font-weight:600;letter-spac
   .founder{gap:44px}
   .trust{gap:18px}
   .trust .btn{flex:1}
-  .trust img{width:104px}
   .faq summary{font-size:17px;padding:16px 14px 16px 20px;gap:14px}
   .a p{padding:0 20px 22px}
   .close{min-height:max(100svh,660px)}
@@ -467,4 +467,9 @@ h1{font-size:clamp(38px,3.9vw,60px);line-height:1.15;font-weight:600;letter-spac
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-property:opacity,background-color,color,box-shadow!important}
   .btn:active,.btn-white:hover,.film,.film[open],.a p{transform:none!important}
+}
+
+/* Phones: the cloud layers of the first and last screen stand still, so there is half as much to draw while a finger scrolls */
+@media (max-width:720px){
+  .hero .clouds,.close .clouds{animation:none;width:100%}
 }

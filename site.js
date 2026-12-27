@@ -53,7 +53,7 @@
   function scrub(el, frames, range) { if (el && !still) scrubs.push({ el: el, frames: frames, range: range, anim: null, key: '' }); }
   function measure() {
     scrubs.forEach(function (s) {
-      var r = s.range(), key = r.join() + (typeof s.frames === 'function' ? innerWidth + 'x' + innerHeight : '');
+      var r = s.range(), key = r.join() + (typeof s.frames === 'function' ? [innerWidth, screenH(), hero.offsetHeight].join(':') : '');
       if (key === s.key) return;
       s.key = key; s.r = r;
       if (s.anim) s.anim.cancel();
@@ -63,19 +63,25 @@
     });
     onScroll();
   }
-  var queued = false, wasGone = null;
+  var queued = false, wasGone = null, hideHeroAfter = Infinity;
   function onScroll() {
     queued = false;
-    var y = scrollY, g = !still && y > heroEnd() + 40;
+    var y = scrollY, g = y > hideHeroAfter;
     if (g !== wasGone) { wasGone = g; open.classList.toggle('gone', g); }
     if (!timeline) scrubs.forEach(function (s) { if (s.anim) s.anim.currentTime = clamp((y - s.r[0]) / (s.r[1] - s.r[0]), 0, 1) * 1000; });
   }
-  function heroEnd() { return Math.min(hero.offsetHeight, innerHeight) * .62; }
+  // A phone's address bar slides in and out while you scroll and changes innerHeight. Measure with the height that stays put
+  var probe = document.body.appendChild(document.createElement('div'));
+  probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+  function screenH() { return probe.offsetHeight || innerHeight; }
+  function heroEnd() { return Math.min(hero.offsetHeight, screenH()) * .62; }
+  // Clouds only drift while they can be seen
+  $$('.clouds').forEach(function (c) { watch(c.parentNode, function (seen) { c.style.animationPlayState = seen ? '' : 'paused'; }, '100px'); });
 
   if (!still) {
     open.classList.add('live');
     var out = function (share) { return function () { return [0, Math.round(heroEnd() * (share || 1))]; }; };
-    var vh = function (n) { return Math.round(innerHeight * n / 100) + 'px'; };
+    var vh = function (n) { return Math.round(screenH() * n / 100) + 'px'; };
     // Two depths: far clouds barely move, the near clouds come past you and turn the page white
     scrub($('.sky .far'), function () { return [{ transform: 'none' }, { transform: 'translateY(-' + vh(34) + ') scale(1.2)' }]; }, out());
     scrub($('.sky .near'), function () { return [{ transform: 'none' }, { transform: 'translateY(-' + Math.round(hero.offsetHeight * .97) + 'px) scale(1.7)' }]; }, out());
@@ -85,7 +91,7 @@
     scrub($('#how'), function () { return [{ transform: 'translateY(' + getComputedStyle(open).getPropertyValue('--lift') + ')' }, { transform: 'none' }]; }, out());
 
     // The range in which an element crosses the screen, as shares of the screen height
-    var pass = function (el, from, to) { return function () { var y = topOf(el); return [Math.round(y - innerHeight * from), Math.round(y - innerHeight * to)]; }; };
+    var pass = function (el, from, to) { return function () { var y = topOf(el); return [Math.round(y - screenH() * from), Math.round(y - screenH() * to)]; }; };
     var panel = $('.c-b-in');
     scrub($('.c-b-sky'), [{ transform: 'translateY(26%)' }, { transform: 'translateY(-10%)' }], pass(panel, 1, -.4));
     scrub($('.pale-sky'), [{ transform: 'translateY(34%)' }, { transform: 'none' }], pass($('#compare'), 1.25, .55));
@@ -96,7 +102,11 @@
     scrub($('.close .wrap'), [{ transform: 'translateY(70px)' }, { transform: 'none' }], pass(close, .62, .04));
   }
   function size() {
-    if (!still) open.style.setProperty('--top', Math.min(0, innerHeight - hero.offsetHeight) + 'px');
+    if (!still) {
+      var height = screenH(), heroHeight = hero.offsetHeight;
+      open.style.setProperty('--top', Math.min(0, height - heroHeight) + 'px');
+      hideHeroAfter = heroHeight + height * .5;
+    }
     measure();
   }
   addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -148,7 +158,7 @@
 
   /* ---------- Reviews: a wall whose columns all rise, without an end. On phones it is two rows that slide sideways, one each way. It only rests while a review is open ---------- */
   (function () {
-    var wall = $('.wall'), one = $('.one'), cards = $$('.review', wall), GAP = 26, SPEED = [42, 50, 46], n = 0, row = false, tab = false, from = null, flight = null;
+    var wall = $('.wall'), one = $('.one'), cards = $$('.review', wall), GAP = 26, SPEED = [37, 45, 41], n = 0, row = false, tab = false, from = null, flight = null;
     var X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11m0-11l-11 11"/></svg>';
     cards.forEach(function (card) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'more'; b.setAttribute('aria-haspopup', 'dialog');
@@ -311,7 +321,10 @@
       wakes.forEach(function (n) { removeEventListener(n, wake); });
       if (e.type === 'pointerdown' && !e.target.closest('a,button')) start = { x: e.clientX, y: e.clientY };
       if (start) addEventListener('scroll', function () { start = null; }, { once: true });
-      import('/fly.js?v=14').then(function (m) { return m.fly($$('[data-pose]'), start); }).catch(function () {});
+      var load = function () { import('/fly.js?v=14').then(function (m) { return m.fly($$('[data-pose]'), start); }).catch(function () {}); };
+      if (mouse) return load();
+      var near = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { near.disconnect(); load(); } }, { rootMargin: '600px' });
+      $$('[data-pose]').forEach(function (p) { near.observe(p); });
     }
     wakes.forEach(function (n) { addEventListener(n, wake, { passive: true }); });
   })();
