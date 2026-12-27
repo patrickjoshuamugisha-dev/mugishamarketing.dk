@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3 companies looking for what you sell | Mugisha Marketing</title>
+<meta name="description" content="Tell me about your business and ideal customer. I’ll email you 3 companies in the market for what you sell.">
+<meta name="theme-color" content="#155DC1">
+<link rel="canonical" href="https://mugishamarketing.dk/free/">
+<link rel="icon" href="/favicon.ico?v=6" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
+<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/clouds-near-s.webp" as="image" media="(max-width:720px)" fetchpriority="high">
+<link rel="preload" href="/img/clouds-near.webp" as="image" media="(min-width:720.02px) and (max-resolution:1.49dppx)" fetchpriority="high">
+<link rel="preload" href="/img/clouds-near-2x.webp" as="image" media="(min-width:720.02px) and (min-resolution:1.5dppx)" fetchpriority="high">
+<link rel="stylesheet" href="/site.css?v=18">
+<style>
+/* Fit the signup card into the homepage's hero without changing the shared styles. */
+.offer-hero {
+  --top-pad: clamp(48px, 8svh, 100px);
+  --air: clamp(150px, 24svh, 244px);
+}
+.offer-hero h1 { margin-bottom: 16px; }
+.offer-subhead {
+  max-width: 46ch;
+  margin: 0 auto clamp(26px, 4vw, 40px);
+  text-wrap: pretty;
+}
+.offer-form {
+  width: min(100%, 520px);
+  margin: 0 auto;
+  color: var(--ink);
+  text-align: left;
+}
+.offer-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.offer-field { display: grid; gap: 5px; }
+.offer-field-wide { grid-column: 1 / -1; }
+.offer-field label { font-size: 16px; font-weight: 500; }
+.offer-field :is(input, textarea) {
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1px solid #7B8DA5;
+  border-radius: 12px;
+  background: var(--tint);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.offer-field textarea { resize: vertical; }
+.offer-form :focus-visible { outline-color: var(--sky); }
+.offer-form .btn:disabled { opacity: .65; cursor: default; }
+.offer-privacy { margin-top: 12px; text-align: center; font-size: 14px; color: var(--muted); }
+@media (max-width: 720px) {
+  .offer-hero {
+    --top-pad: calc(44px + env(safe-area-inset-top));
+    --air: clamp(130px, 23svh, 188px);
+  }
+  .offer-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .offer-form .btn { max-width: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="open">
+    <section class="hero offer-hero" aria-labelledby="offer-title">
+      <div class="sky" aria-hidden="true">
+        <div class="glow"></div>
+        <div class="bank far"><div class="clouds"></div></div>
+      </div>
+      <div class="wrap hero-copy">
+        <h1 id="offer-title">3 companies looking for what you sell</h1>
+        <p class="pre offer-subhead">Tell me about your business and ideal customer. I’ll email you 3 companies in the market for what you sell.</p>
+        <form class="calc offer-form" id="offer-form" method="post" aria-labelledby="offer-title">
+          <input type="hidden" name="_next" value="https://mugishamarketing.dk/">
+          <input type="hidden" name="_subject" value="New LinkedIn offer signup">
+          <input type="hidden" name="_template" value="table">
+          <div class="offer-fields">
+            <div class="offer-field">
+              <label for="name">Name</label>
+              <input id="name" name="name" autocomplete="name" maxlength="120" required>
+            </div>
+            <div class="offer-field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            </div>
+            <div class="offer-field offer-field-wide">
+              <label for="website">Company website</label>
+              <input id="website" name="website" type="url" autocomplete="url" placeholder="https://yourcompany.com" maxlength="2048" required>
+            </div>
+            <div class="offer-field offer-field-wide">
+              <label for="ideal-customer">Who’s your ideal customer?</label>
+              <textarea id="ideal-customer" name="ideal_customer" rows="3" maxlength="1200" required></textarea>
+            </div>
+          </div>
+          <button class="btn btn-blue btn-lg" type="submit" disabled>Sign up</button>
+          <noscript><p>Turn on JavaScript to sign up.</p></noscript>
+          <p class="offer-privacy"><a href="/privacy-policy/">Privacy Policy</a></p>
+        </form>
+      </div>
+      <div class="sky front" aria-hidden="true">
+        <div class="bank near"><div class="clouds"></div></div>
+        <div class="haze"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+  const offerForm = document.getElementById('offer-form');
+  // Only the canonical site can send a real submission. Local previews simulate the return.
+  if (location.origin === 'https://mugishamarketing.dk') {
+    offerForm.action = 'https://formsubmit.co/patrick@mugishamarketing.com';
+  } else {
+    offerForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      location.assign('/');
+    });
+  }
+  offerForm.querySelector('button').disabled = false;
+</script>
+</body>
+</html>
