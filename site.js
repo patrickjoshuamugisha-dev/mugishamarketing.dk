@@ -258,21 +258,35 @@
     var film = $('.film'), screen = $('.film-screen'), read = $('.film-read'), words = $('.film-words'), opened = 0, v;
     // Wide film on wide screens, the tall one (laid out for its own shape) on phones
     function name() { return screen.dataset.name + (matchMedia('(max-width:720px)').matches ? '-phone' : ''); }
+    // The window's own address. Opened from the page, it is one step in the history, so Back closes it. Somebody who came by the link
+    // gets here from the small page video/index.html, as /#video, and has no step to go back to
+    var LINK = '/video/';
+    function linked() { return location.pathname === LINK || location.hash === '#video'; }
     $$('[data-film]').forEach(function (b) {
       b.addEventListener('click', function () {
-        if (!film.showModal) { location.href = name() + '.mp4'; return; }
-        if (!v) {
-          v = document.createElement('video'); v.playsInline = true; v.tabIndex = 0; v.preload = 'auto';
-          v.poster = name() + '.webp'; v.src = name() + '.mp4'; v.setAttribute('aria-labelledby', 'film-t'); screen.appendChild(v);
-          // The player's bar would lie over the first captions, so it comes at the first touch, move or key, and whenever the film stands still
-          film.addEventListener('pointermove', function (e) { if (performance.now() - opened > 700 && Math.abs(e.movementX) + Math.abs(e.movementY) > 1) bar(); }); film.addEventListener('pointerdown', function (e) { if (e.target === v && e.pointerType !== 'mouse' && !v.controls && !v.paused) v.pause(); bar(); }); ['pause', 'ended', 'error'].forEach(function (n) { v.addEventListener(n, bar); });
-          film.addEventListener('keydown', bar);
-        }
-        swap(false); if (v.ended) v.currentTime = 0;
-        root.style.paddingRight = innerWidth - root.clientWidth + 'px'; root.style.overflow = 'hidden'; film.showModal(); opened = performance.now(); v.focus({ preventScroll: true });
-        var p = v.play(); if (p) p.catch(bar);      // if the browser refuses, the play button is right there
+        if (film.showModal) history.pushState({ film: true }, '', LINK);
+        show();
       });
     });
+    function show() {
+      if (!film.showModal) { location.href = name() + '.mp4'; return; }
+      if (film.open) return;
+      if (!v) {
+        v = document.createElement('video'); v.playsInline = true; v.tabIndex = 0; v.preload = 'auto';
+        v.poster = name() + '.webp'; v.src = name() + '.mp4'; v.setAttribute('aria-labelledby', 'film-t'); screen.appendChild(v);
+        // The player's bar would lie over the first captions, so it comes at the first touch, move or key, and whenever the film stands still
+        film.addEventListener('pointermove', function (e) { if (performance.now() - opened > 700 && Math.abs(e.movementX) + Math.abs(e.movementY) > 1) bar(); }); film.addEventListener('pointerdown', function (e) { if (e.target === v && e.pointerType !== 'mouse' && !v.controls && !v.paused) v.pause(); bar(); }); ['pause', 'ended', 'error'].forEach(function (n) { v.addEventListener(n, bar); });
+        film.addEventListener('keydown', bar);
+      }
+      swap(false); if (v.ended) v.currentTime = 0;
+      root.style.paddingRight = innerWidth - root.clientWidth + 'px'; root.style.overflow = 'hidden'; film.showModal(); opened = performance.now(); v.focus({ preventScroll: true });
+      var p = v.play(); if (p) p.catch(bar);      // if the browser refuses, the play button is right there
+    }
+    function follow() {
+      if (linked()) { if (location.pathname !== LINK) history.replaceState(null, '', LINK); show(); }
+      else if (film.open) film.close();
+    }
+    addEventListener('popstate', follow);
     function bar() { if (film.open && v) v.controls = true; }
     // The words take the picture's place, and the button takes you back
     function swap(on) { words.hidden = !on; screen.hidden = on; read.textContent = on ? 'Watch it instead' : 'Read it instead'; }
@@ -283,7 +297,11 @@
     });
     $('[data-close]', film).addEventListener('click', function () { film.close(); });
     film.addEventListener('click', function (e) { if (e.target === film) film.close(); });
-    film.addEventListener('close', function () { root.style.overflow = root.style.paddingRight = ''; if (v) v.pause(); });
+    film.addEventListener('close', function () { root.style.overflow = root.style.paddingRight = ''; if (v) v.pause();
+      if (!linked()) return;
+      if (history.state && history.state.film) history.back(); else history.replaceState(null, '', '/');
+    });
+    if (linked()) follow();
   })();
 
   /* ---------- The paper planes: still pictures until somebody moves, then the live ones take over (fly.js) ---------- */
